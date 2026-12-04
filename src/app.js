@@ -827,12 +827,12 @@ function allowsLightbox(p) {
 /* Full-bleed card/lightbox media (no checker) for photo products. */
 function fillsCardMedia(p) {
 	const type = productType(p);
-	return type === "Tshirts" || type === "Collabs" || (type === "Stickers" && productSection(p) === "curated");
+	return type === "Tshirts" || type === "Hoodies" || type === "Collabs" || (type === "Stickers" && productSection(p) === "curated");
 }
 
 function fillMediaAspect(p) {
 	const type = productType(p);
-	if (type === "Tshirts" || type === "Collabs") return "aspect-[4/5]";
+	if (type === "Tshirts" || type === "Hoodies" || type === "Collabs") return "aspect-[4/5]";
 	if (type === "Stickers" && productSection(p) === "curated") return "aspect-[5/7]";
 	return null;
 }
