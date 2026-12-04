@@ -124,6 +124,29 @@ async function authorizeMcp() {
   return { tokens, exchange };
 }
 
+test("hoodie sides share a SKU while colors stay selectable on one design", () => {
+  const hoodie = (id, name, variantColor, variantSide) => ({
+    id, name, title: name, variantColor, variantSide,
+    type: "Hoodies", category: "hoodies", price: 3500, image: `/media/${id}`,
+  });
+  const catalog = groupTshirts([
+    hoodie("133", "SilkRoad", "B", "back"),
+    hoodie("132", "SilkRoad", "B", "front"),
+    hoodie("138", "CoJ", "W", "front"),
+    hoodie("139", "CoJ", "B", "front"),
+    { ...hoodie("82", "CoJ", "B", "front"), type: "Tshirts", category: "tshirts" },
+  ]);
+  expect(catalog.map(({ id }) => id)).toEqual(["hoodie-SilkRoad", "hoodie-CoJ", "t-CoJ"]);
+  const [silkRoad, coj] = catalog;
+  expect(silkRoad.skuIds).toEqual(["132"]);
+  expect(silkRoad.colors[0].images).toEqual({ front: "/media/132", back: "/media/133" });
+  expect(silkRoad.image).toBe("/media/132");
+  expect(resolveCatalogLine(catalog, "133")).toEqual(resolveCatalogLine(catalog, "132"));
+  expect(coj.image).toBe("/media/138");
+  expect(resolveCatalogLine(catalog, "138")).toMatchObject({ name: "CoJ · Off-white", price: 3500 });
+  expect(resolveCatalogLine(catalog, "139")).toMatchObject({ name: "CoJ · Black", price: 3500 });
+});
+
 test("nightly checkout, admin, CMS and MCP share durable Postgres data", async () => {
   let app = await start();
   const sql = new SQL(databaseUrl);
