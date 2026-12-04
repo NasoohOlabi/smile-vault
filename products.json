@@ -1536,5 +1536,73 @@
         "variantColor": "G",
         "variantSide": "back",
         "category": "hoodies"
+    },
+    {
+        "id": 147,
+        "name": "Map",
+        "title": "Map",
+        "price": 3500,
+        "image": "Hoodies/Map_B_F.webp",
+        "type": "Hoodies",
+        "variantColor": "B",
+        "variantSide": "front",
+        "variantDefault": true,
+        "category": "hoodies"
+    },
+    {
+        "id": 148,
+        "name": "Map",
+        "title": "Map",
+        "price": 3500,
+        "image": "Hoodies/Map_B_B.webp",
+        "type": "Hoodies",
+        "variantColor": "B",
+        "variantSide": "back",
+        "variantDefault": true,
+        "category": "hoodies"
+    },
+    {
+        "id": 149,
+        "name": "Map",
+        "title": "Map",
+        "price": 3500,
+        "image": "Hoodies/Map_G_F.webp",
+        "type": "Hoodies",
+        "variantColor": "G",
+        "variantSide": "front",
+        "category": "hoodies"
+    },
+    {
+        "id": 150,
+        "name": "Map",
+        "title": "Map",
+        "price": 3500,
+        "image": "Hoodies/Map_G_B.webp",
+        "type": "Hoodies",
+        "variantColor": "G",
+        "variantSide": "back",
+        "category": "hoodies"
+    },
+    {
+        "id": 151,
+        "name": "Map",
+        "title": "Map",
+        "price": 3500,
+        "image": "Hoodies/Map_W_F.webp",
+        "type": "Hoodies",
+        "variantColor": "W",
+        "variantSide": "front",
+        "category": "hoodies"
+    },
+    {
+        "id": 152,
+        "name": "Map",
+        "title": "Map",
+        "price": 3500,
+        "image": "Hoodies/Map_W_B.webp",
+        "type": "Hoodies",
+        "variantColor": "W",
+        "variantSide": "back",
+        "category": "hoodies"
     }
 ]
