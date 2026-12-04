@@ -14,6 +14,7 @@ import {
 } from "./analytics.js";
 
 const SHEETDB_URL = "https://sheetdb.io/api/v1/jog7er8l976bz";
+/** Dama x Elat shared orders: https://docs.google.com/spreadsheets/d/17p9nuRw_t-rfMWlFg25RRGCB6VGJZ_G5idwHNB2_2rw */
 const SHEETDB_ELAT_URL = "https://sheetdb.io/api/v1/vr4xr9qeeervg";
 const ELAT_SECTION = "dama-x-elat";
 const CART_KEY = "dama_cart_v2";
@@ -368,10 +369,13 @@ function groupTshirts(raw) {
 			image: thumb,
 			type: items[0].type || "Tshirts",
 			category: items[0].category || "tshirts",
-			section: items[0].section,
+			section: items.find((i) => i.section)?.section || items[0].section,
 			colors,
 			skuIds: colors.flatMap((c) => (c.prints?.length ? c.prints.map((pr) => pr.id) : [c.id])),
 		};
+		const orderDest = items.find((i) => i.orderDest)?.orderDest
+			|| (items.some((i) => i.section === ELAT_SECTION || i.category === ELAT_SECTION) ? "elat" : null);
+		if (orderDest) groupedProduct.orderDest = orderDest;
 		if (defaultColorCode != null) groupedProduct.defaultColor = defaultColorCode;
 		if (defaultSide) groupedProduct.defaultSide = defaultSide;
 		grouped.push(groupedProduct);
@@ -522,6 +526,7 @@ function resolveLine(id) {
 					image: hit.images.front || hit.images.back || p.image,
 					type: p.type,
 					section: productSection(p),
+					orderDest: p.orderDest,
 					product: p,
 					color: print ? { ...color, ...print, label: colorLabel } : color,
 					size,
@@ -537,6 +542,7 @@ function resolveLine(id) {
 				image: p.image,
 				type: p.type,
 				section: productSection(p),
+				orderDest: p.orderDest,
 				product: p,
 				color: null,
 				size,
@@ -1686,7 +1692,14 @@ function toast(msg, kind = "info") {
 }
 
 /* ---------- checkout ---------- */
-const isElatItem = (line) => line.type === "Collabs" && line.section === ELAT_SECTION;
+const isElatItem = (line) => {
+	if (line.orderDest === "elat") return true;
+	const section = String(line.section || "").toLowerCase();
+	const category = String(line.category || "").toLowerCase();
+	return section === ELAT_SECTION
+		|| category === ELAT_SECTION
+		|| category === "dama x elat";
+};
 
 async function submitOrder(event) {
 	event.preventDefault();
@@ -1748,7 +1761,7 @@ async function submitOrder(event) {
 				id: line.id, name: line.name, category: sectionLabel(line.type, line.section),
 				size: line.size || "",
 				quantity: q, price: line.price, subtotal: line.price * q,
-				type: line.type, section: line.section,
+				type: line.type, section: line.section, orderDest: line.orderDest,
 			};
 		})
 		.filter(Boolean);
@@ -1771,9 +1784,9 @@ async function submitOrder(event) {
 			? [orderNotes, `Split order ${orderId}`].filter(Boolean).join("\n")
 			: orderNotes;
 
-		const sheetLine = ({ type, section, ...rest }) => rest;
+		const sheetLine = ({ type, section, orderDest, ...rest }) => rest;
 		const payload = (items) => ({
-			data: {
+			data: [{
 				Timestamp: stamp,
 				Delivered: false,
 				Name: customerName,
@@ -1785,7 +1798,7 @@ async function submitOrder(event) {
 				Notes: notes,
 				Total: items.reduce((n, line) => n + line.subtotal, 0),
 				"N. of Items": items.reduce((n, line) => n + line.quantity, 0),
-			},
+			}],
 		});
 
 		const postSheet = async (url, items) => {
@@ -1794,13 +1807,14 @@ async function submitOrder(event) {
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify(payload(items)),
 			});
-			if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
+			if (!res.ok) {
+				const detail = await res.text().catch(() => "");
+				throw new Error(`HTTP ${res.status} ${res.statusText} ${detail}`.trim());
+			}
 		};
 
-		await Promise.all([
-			mainItems.length ? postSheet(SHEETDB_URL, mainItems) : null,
-			elatItems.length ? postSheet(SHEETDB_ELAT_URL, elatItems) : null,
-		].filter(Boolean));
+		if (elatItems.length) await postSheet(SHEETDB_ELAT_URL, elatItems);
+		if (mainItems.length) await postSheet(SHEETDB_URL, mainItems);
 
 		const value = cartTotal();
 		const purchaseItems = itemsFromCart(resolveLine, cart);
