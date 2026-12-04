@@ -134,6 +134,7 @@ test("hoodie sides share a SKU while colors stay selectable on one design", () =
     hoodie("132", "SilkRoad", "B", "front"),
     hoodie("138", "CoJ", "W", "front"),
     hoodie("139", "CoJ", "B", "front"),
+    hoodie("140", "CoJ", "G", "front"),
     { ...hoodie("82", "CoJ", "B", "front"), type: "Tshirts", category: "tshirts" },
   ]);
   expect(catalog.map(({ id }) => id)).toEqual(["hoodie-SilkRoad", "hoodie-CoJ", "t-CoJ"]);
@@ -145,6 +146,7 @@ test("hoodie sides share a SKU while colors stay selectable on one design", () =
   expect(coj.image).toBe("/media/138");
   expect(resolveCatalogLine(catalog, "138")).toMatchObject({ name: "CoJ · Off-white", price: 3500 });
   expect(resolveCatalogLine(catalog, "139")).toMatchObject({ name: "CoJ · Black", price: 3500 });
+  expect(resolveCatalogLine(catalog, "140")).toMatchObject({ name: "CoJ · Grey", price: 3500 });
 });
 
 test("nightly checkout, admin, CMS and MCP share durable Postgres data", async () => {
@@ -212,6 +214,13 @@ test("nightly checkout, admin, CMS and MCP share durable Postgres data", async (
     expect((await publicCatalog()).some(({ id }) => id === product.id)).toBe(false);
     await request("/api/admin/products", { method: "PATCH", body: { ...draft, id: product.id, revision: product.revision, published: true }, headers: admin });
     expect((await publicCatalog()).find(({ id }) => id === product.id)?.image).toBe(asset.url);
+    const greyAsset = await (await request("/api/admin/assets?name=TestHoodie_G_F.png", {
+      method: "POST", status: 201, file: image, headers: admin,
+    })).json();
+    const greyHoodie = await (await request("/api/admin/products", { method: "POST", status: 201, headers: admin, body: {
+      name: "TestHoodie", type: "Hoodies", price: 3500, image: greyAsset.url, variantSide: "front", published: false,
+    } })).json();
+    expect(greyHoodie.variantColor).toBe("G");
     await request(`/api/admin/assets/${asset.id}`, { method: "DELETE", headers: admin, status: 409 });
     const featureAsset = await (await request("/api/admin/assets?name=Feature.png", { method: "POST", status: 201, file: image, headers: admin })).json();
     const cms = await (await request("/api/admin/collections", { method: "PATCH", headers: admin, body: {
