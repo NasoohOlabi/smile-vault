@@ -246,7 +246,7 @@ function groupTshirts(raw) {
 	const buckets = new Map();
 
 	for (const p of raw) {
-		if ((p.type || "") !== "Tshirts" && (p.type || "") !== "Collabs") {
+		if (!isShirt(p) && p.type !== "Hoodies") {
 			others.push(p);
 			continue;
 		}
@@ -256,12 +256,15 @@ function groupTshirts(raw) {
 			: parsed.color;
 		const side = p.variantSide || parsed.side || "back";
 		const key = p.title || parsed.base || p.name;
-		if (!buckets.has(key)) buckets.set(key, []);
-		buckets.get(key).push({ ...p, _color: color, _side: side });
+		const groupId = p.type === "Hoodies" ? `hoodie-${key}` : `t-${key}`;
+		if (!buckets.has(groupId)) buckets.set(groupId, []);
+		buckets.get(groupId).push({ ...p, _color: color, _side: side });
 	}
 
 	const grouped = [];
-	for (const [base, items] of buckets) {
+	for (const [groupId, items] of buckets) {
+		const isHoodie = items[0].type === "Hoodies";
+		const base = groupId.slice(isHoodie ? "hoodie-".length : "t-".length);
 		if (items.length === 1 && !items[0]._color && items[0]._side === "back") {
 			const only = items[0];
 			delete only._color;
@@ -294,7 +297,7 @@ function groupTshirts(raw) {
 				byColor.set(code, {
 					id: String(item.id),
 					code,
-					label: TSHIRT_COLOR[code]?.label || "Default",
+					label: isHoodie && code === "W" ? "Off-white" : TSHIRT_COLOR[code]?.label || "Default",
 					swatch: TSHIRT_COLOR[code]?.swatch || "#888",
 					border: TSHIRT_COLOR[code]?.border || "rgb(255 255 255 / 0.35)",
 					price: item.price,
@@ -362,7 +365,7 @@ function groupTshirts(raw) {
 			base;
 
 		const groupedProduct = {
-			id: `t-${base}`,
+			id: groupId,
 			name: title,
 			title,
 			price: primary.price,
@@ -644,16 +647,22 @@ function renderShirtControls(host, p, { onChange } = {}) {
 	}
 
 	if (hasMultiPrint) {
-		const row = group("PRINT", "Print color");
+		const isHoodie = p.type === "Hoodies";
+		const row = group("PRINT", isHoodie ? "Print placement" : "Print color");
 		color.prints.forEach((pr) => {
 			const btn = document.createElement("button");
 			btn.type = "button";
 			const on = pr.id === sku.id;
-			btn.className =
-				"h-8 w-8 rounded-full border-2 transition-transform duration-150 active:scale-90 " +
-				(on ? "scale-110 border-kiosk-cyan" : "border-transparent opacity-80");
-			btn.style.background = pr.swatch;
-			btn.style.boxShadow = `inset 0 0 0 1px ${pr.border}`;
+			if (isHoodie) {
+				btn.className = on ? pillOn : pillOff;
+				btn.textContent = pr.label;
+			} else {
+				btn.className =
+					"h-8 w-8 rounded-full border-2 transition-transform duration-150 active:scale-90 " +
+					(on ? "scale-110 border-kiosk-cyan" : "border-transparent opacity-80");
+				btn.style.background = pr.swatch;
+				btn.style.boxShadow = `inset 0 0 0 1px ${pr.border}`;
+			}
 			btn.setAttribute("aria-label", pr.label);
 			btn.setAttribute("aria-checked", String(on));
 			btn.setAttribute("role", "radio");
@@ -1065,12 +1074,12 @@ function allowsLightbox(p) {
 /* Full-bleed card/lightbox media (no checker) for photo products. */
 function fillsCardMedia(p) {
 	const type = productType(p);
-	return type === "Tshirts" || type === "Collabs" || (type === "Stickers" && productSection(p) === "curated");
+	return type === "Tshirts" || type === "Hoodies" || type === "Collabs" || (type === "Stickers" && productSection(p) === "curated");
 }
 
 function fillMediaAspect(p) {
 	const type = productType(p);
-	if (type === "Tshirts" || type === "Collabs") return "aspect-[4/5]";
+	if (type === "Tshirts" || type === "Hoodies" || type === "Collabs") return "aspect-[4/5]";
 	if (type === "Stickers" && productSection(p) === "curated") return "aspect-[5/7]";
 	return null;
 }

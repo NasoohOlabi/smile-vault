@@ -1326,7 +1326,8 @@
         "variantColor": "W",
         "variantSide": "front",
         "section": "dama-x-elat",
-        "category": "dama-x-elat"
+        "category": "dama-x-elat",
+        "orderDest": "elat"
     },
     {
         "id": 129,
@@ -1338,7 +1339,8 @@
         "variantColor": "W",
         "variantSide": "front",
         "section": "dama-x-elat",
-        "category": "dama-x-elat"
+        "category": "dama-x-elat",
+        "orderDest": "elat"
     },
     {
         "id": 130,
@@ -1350,7 +1352,8 @@
         "variantColor": "W",
         "variantSide": "front",
         "section": "dama-x-elat",
-        "category": "dama-x-elat"
+        "category": "dama-x-elat",
+        "orderDest": "elat"
     },
     {
         "id": 131,
@@ -1362,6 +1365,98 @@
         "variantColor": "W",
         "variantSide": "back",
         "section": "dama-x-elat",
-        "category": "dama-x-elat"
+        "category": "dama-x-elat",
+        "orderDest": "elat"
+    },
+    {
+        "id": 132,
+        "name": "SilkRoad",
+        "title": "SilkRoad",
+        "price": 3500,
+        "image": "Hoodies/SilkRoad_B_F.jpg",
+        "type": "Hoodies",
+        "variantColor": "B",
+        "variantSide": "front",
+        "variantPrint": "Front",
+        "category": "hoodies"
+    },
+    {
+        "id": 133,
+        "name": "SilkRoad",
+        "title": "SilkRoad",
+        "price": 3500,
+        "image": "Hoodies/SilkRoad_B_B.jpg",
+        "type": "Hoodies",
+        "variantColor": "B",
+        "variantSide": "back",
+        "variantPrint": "Back",
+        "category": "hoodies"
+    },
+    {
+        "id": 134,
+        "name": "QlbDimshq",
+        "title": "QlbDimshq",
+        "price": 3500,
+        "image": "Hoodies/QlbDimshq_W_F.jpg",
+        "type": "Hoodies",
+        "variantColor": "W",
+        "variantSide": "front",
+        "category": "hoodies"
+    },
+    {
+        "id": 135,
+        "name": "P@R",
+        "title": "P@R",
+        "price": 3500,
+        "image": "Hoodies/P@R_W_F.jpg",
+        "type": "Hoodies",
+        "variantColor": "W",
+        "variantSide": "front",
+        "category": "hoodies"
+    },
+    {
+        "id": 136,
+        "name": "Kiddo",
+        "title": "Kiddo",
+        "price": 3500,
+        "image": "Hoodies/Kiddo_W_F.jpg",
+        "type": "Hoodies",
+        "variantColor": "W",
+        "variantSide": "front",
+        "category": "hoodies"
+    },
+    {
+        "id": 137,
+        "name": "Damascape",
+        "title": "Damascape",
+        "price": 3500,
+        "image": "Hoodies/Damascape_W_F.jpg",
+        "type": "Hoodies",
+        "variantColor": "W",
+        "variantSide": "front",
+        "category": "hoodies"
+    },
+    {
+        "id": 138,
+        "name": "CoJ",
+        "title": "CoJ",
+        "price": 3500,
+        "image": "Hoodies/CoJ_W_F.jpg",
+        "type": "Hoodies",
+        "variantColor": "W",
+        "variantSide": "front",
+        "variantDefault": true,
+        "category": "hoodies"
+    },
+    {
+        "id": 139,
+        "name": "CoJ",
+        "title": "CoJ",
+        "price": 3500,
+        "image": "Hoodies/CoJ_B_F.jpg",
+        "type": "Hoodies",
+        "variantColor": "B",
+        "variantSide": "front",
+        "category": "hoodies"
     }
 ]
