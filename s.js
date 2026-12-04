@@ -230,6 +230,7 @@ function pushProduct(products, {
 	} else {
 		product.category = type.toLowerCase();
 	}
+	if (type === "Collabs" && section === "dama-x-elat") product.orderDest = "elat";
 	products.push(product);
 }
 
