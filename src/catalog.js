@@ -46,7 +46,7 @@ export function groupTshirts(raw) {
 	const buckets = new Map();
 
 	for (const p of raw) {
-		if ((p.type || "") !== "Tshirts" && (p.type || "") !== "Collabs") {
+		if (!isShirt(p) && p.type !== "Hoodies") {
 			others.push(p);
 			continue;
 		}
@@ -55,13 +55,16 @@ export function groupTshirts(raw) {
 			? String(p.variantColor)
 			: parsed.color;
 		const side = p.variantSide || parsed.side || "back";
-		const key = p.title || parsed.base || p.name;
-		if (!buckets.has(key)) buckets.set(key, []);
-		buckets.get(key).push({ ...p, _color: color, _side: side });
+		const key = p.title || (p.type === "Hoodies" ? p.name : parsed.base || p.name);
+		const groupId = p.type === "Hoodies" ? `hoodie-${key}` : `t-${key}`;
+		if (!buckets.has(groupId)) buckets.set(groupId, []);
+		buckets.get(groupId).push({ ...p, _color: color, _side: side });
 	}
 
 	const grouped = [];
-	for (const [base, items] of buckets) {
+	for (const [groupId, items] of buckets) {
+		const isHoodie = items[0].type === "Hoodies";
+		const base = groupId.slice(isHoodie ? "hoodie-".length : "t-".length);
 		if (items.length === 1 && !items[0]._color && items[0]._side === "back") {
 			const only = items[0];
 			delete only._color;
@@ -94,7 +97,7 @@ export function groupTshirts(raw) {
 				byColor.set(code, {
 					id: String(item.id),
 					code,
-					label: TSHIRT_COLOR[code]?.label || "Default",
+					label: isHoodie && code === "W" ? "Off-white" : TSHIRT_COLOR[code]?.label || "Default",
 					swatch: TSHIRT_COLOR[code]?.swatch || "#888",
 					border: TSHIRT_COLOR[code]?.border || "rgb(255 255 255 / 0.35)",
 					price: item.price,
@@ -119,12 +122,20 @@ export function groupTshirts(raw) {
 			} else {
 				putSide(slot.images, side, item.image);
 			}
-			if (item._color && slot.id !== String(item.id) && !slot._lockedId) {
+			if (isHoodie && !printLabel) {
+				if (side === "back") slot.backId ??= String(item.id);
+				else if (!slot._lockedId) {
+					slot.id = String(item.id);
+					slot.price = item.price;
+					slot._lockedId = true;
+				}
+			} else if (item._color && !slot._lockedId) {
 				slot.id = String(item.id);
+				slot._lockedId = true;
 			}
-			if (item._color) slot._lockedId = true;
 		}
 
+		if (isHoodie && defaultColorCode == null) defaultColorCode = byColor.keys().next().value;
 		const colors = [...byColor.values()]
 			.map(({ _lockedId, printMap, ...c }) => {
 				const prints = [...printMap.values()];
@@ -162,7 +173,7 @@ export function groupTshirts(raw) {
 			base;
 
 		const groupedProduct = {
-			id: `t-${base}`,
+			id: groupId,
 			name: title,
 			title,
 			price: primary.price,
@@ -203,7 +214,7 @@ export function resolveCatalogLine(products, id) {
 		if (p.colors?.length) {
 			for (const color of p.colors) {
 				const print = color.prints?.find((pr) => pr.id === skuId);
-				const hit = print || (!color.prints?.length && color.id === skuId ? color : null);
+				const hit = print || (!color.prints?.length && (color.id === skuId || color.backId === skuId) ? color : null);
 				if (!hit) continue;
 				const colorLabel = print ? `${color.label} · ${print.label}` : color.label;
 				return {

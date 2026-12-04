@@ -327,6 +327,7 @@ function findDisplayProduct(id) {
 	for (const p of products) {
 		for (const c of p.colors || []) {
 			if (c.id === id) return { product: p, colorId: c.id, printId: c.prints?.[0]?.id };
+			if (c.backId === id) return { product: p, colorId: c.id, side: "back" };
 			const print = c.prints?.find((pr) => pr.id === id);
 			if (print) return { product: p, colorId: c.id, printId: print.id };
 		}
@@ -491,11 +492,15 @@ async function fetchProducts() {
 
 	const validIds = new Set();
 	const shirtSkus = new Set();
+	const hoodieBackIds = new Map();
 	for (const p of products) {
 		if (p.colors?.length) {
 			p.colors.forEach((c) => {
 				if (c.prints?.length) c.prints.forEach((pr) => validIds.add(pr.id));
-				else validIds.add(c.id);
+				else {
+					validIds.add(c.id);
+					if (c.backId && c.backId !== c.id) hoodieBackIds.set(c.backId, c.id);
+				}
 			});
 		} else validIds.add(p.id);
 		if (isShirt(p)) {
@@ -512,6 +517,13 @@ async function fetchProducts() {
 	let pruned = false;
 	for (const id of Object.keys(cart)) {
 		const { skuId, size } = parseLineId(id);
+		const hoodieId = hoodieBackIds.get(skuId);
+		if (hoodieId) {
+			cart[hoodieId] = (cart[hoodieId] || 0) + cart[id];
+			delete cart[id];
+			pruned = true;
+			continue;
+		}
 		if (!validIds.has(skuId)) { delete cart[id]; pruned = true; continue; }
 		if (!size && shirtSkus.has(skuId)) {
 			const next = `${skuId}::M`;
@@ -642,9 +654,10 @@ function openProductById(id, { pushHash = false } = {}) {
 		syncHash();
 		return false;
 	}
-	const { product, colorId, printId } = found;
+	const { product, colorId, printId, side } = found;
 	if (colorId && product.colors?.length) setShirtColor(product, colorId);
 	if (printId) setShirtPrint(product, printId);
+	if (side) setShirtSide(product, side);
 	applyShopSelection(productType(product), productSection(product), { render: true });
 	const index = visible.findIndex((p) => p.id === product.id);
 	if (index < 0) {
