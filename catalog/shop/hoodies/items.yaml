@@ -46,3 +46,15 @@ items:
       - color: G
         front: Hoodies/DM_G_F.webp
         back: Hoodies/DM_G_B.webp
+  - title: Map
+    variants:
+      - color: B
+        default: true
+        front: Hoodies/Map_B_F.webp
+        back: Hoodies/Map_B_B.webp
+      - color: G
+        front: Hoodies/Map_G_F.webp
+        back: Hoodies/Map_G_B.webp
+      - color: W
+        front: Hoodies/Map_W_F.webp
+        back: Hoodies/Map_W_B.webp
