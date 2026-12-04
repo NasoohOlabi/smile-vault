@@ -37,3 +37,12 @@ items:
         front: Hoodies/CvsH_G_F.webp
       - color: W
         front: Hoodies/CvsH_W_F.webp
+  - title: DM
+    variants:
+      - color: B
+        default: true
+        front: Hoodies/DM_B_F.webp
+        back: Hoodies/DM_B_B.webp
+      - color: G
+        front: Hoodies/DM_G_F.webp
+        back: Hoodies/DM_G_B.webp
