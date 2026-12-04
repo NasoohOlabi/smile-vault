@@ -6,17 +6,23 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview",
+    "start": "bun server/index.js",
+    "check:nightly": "bun test test/nightly.test.js",
     "catalog": "bun s.js",
-    "firebase:login": "bunx firebase-tools@latest login",
-    "deploy": "bun run build && bunx firebase-tools@latest deploy --only hosting"
+    "import-orders": "bun scripts/import-orders.js"
   },
   "devDependencies": {
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.0",
+    "@fontsource/space-mono": "^5.3.0",
     "@tailwindcss/vite": "^4.1.11",
+    "sharp": "^0.35.5",
     "tailwindcss": "^4.1.11",
     "vite": "^7.0.0"
   },
   "dependencies": {
-    "firebase": "^12.16.0"
+    "@modelcontextprotocol/server": "2.4.0",
+    "@node-oauth/oauth2-server": "5.3.1",
+    "firebase": "^12.16.0",
+    "zod": "4"
   }
 }
