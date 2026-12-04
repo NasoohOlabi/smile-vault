@@ -1,0 +1,132 @@
+name: Production
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  FIREBASE_PROJECT: dama-store
+  STOREFRONT_ORIGIN: https://dama-store.web.app
+  RAILWAY_ORIGIN: https://dama-store.up.railway.app
+  RAILWAY_PROJECT_ID: a5c2e968-8758-4387-b699-79c65679b05a
+  RAILWAY_ENVIRONMENT_ID: 5d24e806-bc33-4141-ab46-4dbe91e83041
+  RAILWAY_SERVICE_ID: 6d0a3855-0145-459f-ac29-9675adefcd1f
+  FIREBASE_CLI_VERSION: 15.38.1
+  RAILWAY_CLI_VERSION: 5.74.0
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: production-ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:production-ci@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - run: bun run check:nightly
+      - name: Build the static storefront
+        env:
+          VITE_STOREFRONT_API_ORIGIN: ${{ env.RAILWAY_ORIGIN }}
+          VITE_ENABLE_ANALYTICS: 'true'
+        run: |
+          bun run build
+          test ! -e dist/admin.html
+          test ! -e dist/orders.html
+          grep -Fq "$RAILWAY_ORIGIN/api/storefront" dist/index.html
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: firebase-storefront
+          path: dist/
+          if-no-files-found: error
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency: dama-production
+    environment:
+      name: production
+      url: https://dama-store.web.app
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: firebase-storefront
+          path: dist/
+      - name: Install release tools
+        run: npm install --global "firebase-tools@$FIREBASE_CLI_VERSION" "@railway/cli@$RAILWAY_CLI_VERSION"
+      - name: Check release targets and credentials
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          test -n "$FIREBASE_SERVICE_ACCOUNT" && test -n "$RAILWAY_TOKEN" || {
+            echo 'Production environment credentials are required.' >&2
+            exit 1
+          }
+          umask 077
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase.json" >> "$GITHUB_ENV"
+          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase.json" firebase hosting:sites:list --project "$FIREBASE_PROJECT" --non-interactive
+          railway api 'query { projectToken { projectId environmentId } }' | jq -e \
+            --arg project "$RAILWAY_PROJECT_ID" --arg environment "$RAILWAY_ENVIRONMENT_ID" \
+            '.data.projectToken | .projectId == $project and .environmentId == $environment'
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+      - name: Deploy backend to Railway
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          printf '%s\n' "$GITHUB_SHA" > server/release.txt
+          railway up --ci --project "$RAILWAY_PROJECT_ID" --environment "$RAILWAY_ENVIRONMENT_ID" --service "$RAILWAY_SERVICE_ID" --message "$GITHUB_SHA"
+      - name: Verify the new backend and checkout preflight
+        run: |
+          for attempt in {1..36}; do
+            if curl -fsS --max-time 5 "$RAILWAY_ORIGIN/health" | jq -e --arg sha "$GITHUB_SHA" '.ok and .commit == $sha'; then
+              break
+            fi
+            if [[ "$attempt" == 36 ]]; then exit 1; fi
+            sleep 5
+          done
+          curl -fsS --max-time 15 -H "Origin: $STOREFRONT_ORIGIN" -D "$RUNNER_TEMP/catalog-headers" "$RAILWAY_ORIGIN/api/storefront" | jq -e '.products | length > 0'
+          grep -Fqi "Access-Control-Allow-Origin: $STOREFRONT_ORIGIN" "$RUNNER_TEMP/catalog-headers"
+          curl -fsS --max-time 15 -o /dev/null -D "$RUNNER_TEMP/checkout-headers" -X OPTIONS \
+            -H "Origin: $STOREFRONT_ORIGIN" -H 'Access-Control-Request-Method: POST' \
+            -H 'Access-Control-Request-Headers: content-type,idempotency-key' "$RAILWAY_ORIGIN/api/orders"
+          grep -Fqi "Access-Control-Allow-Origin: $STOREFRONT_ORIGIN" "$RUNNER_TEMP/checkout-headers"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+      - name: Publish static storefront to Firebase
+        run: firebase deploy --only hosting --project "$FIREBASE_PROJECT" --non-interactive
+      - name: Verify the published storefront
+        run: |
+          curl -fsS --retry 4 --max-time 20 "$STOREFRONT_ORIGIN/" -o "$RUNNER_TEMP/live-storefront.html"
+          cmp dist/index.html "$RUNNER_TEMP/live-storefront.html"
