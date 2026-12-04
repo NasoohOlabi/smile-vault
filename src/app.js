@@ -198,6 +198,7 @@ function emptyCart() {
  */
 const TSHIRT_COLOR = {
 	B: { label: "Black", swatch: "#141414", border: "rgb(255 255 255 / 0.35)" },
+	G: { label: "Grey", swatch: "#b3b5b6", border: "rgb(0 0 0 / 0.25)" },
 	W: { label: "White", swatch: "#f4f4f4", border: "rgb(0 0 0 / 0.25)" },
 	BL: { label: "Blue", swatch: "#1d4ed8", border: "rgb(255 255 255 / 0.35)" },
 };
@@ -205,7 +206,7 @@ const TSHIRT_PRINT = {
 	Blue: { swatch: "#6d8cff", border: "rgb(255 255 255 / 0.35)" },
 	Pink: { swatch: "#e879a9", border: "rgb(0 0 0 / 0.2)" },
 };
-const TSHIRT_COLOR_ORDER = { B: 0, W: 1, BL: 2, "": 3 };
+const TSHIRT_COLOR_ORDER = { B: 0, G: 1, W: 2, BL: 3, "": 4 };
 const TSHIRT_SIZES = ["S", "M", "L"];
 const TSHIRT_SIZE_LABEL = { S: "Small", M: "Medium", L: "Large" };
 const shirtView = new Map(); // groupId → { colorId, side, size }
