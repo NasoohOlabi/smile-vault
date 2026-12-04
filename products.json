@@ -1490,5 +1490,51 @@
         "variantColor": "W",
         "variantSide": "front",
         "category": "hoodies"
+    },
+    {
+        "id": 143,
+        "name": "DM",
+        "title": "DM",
+        "price": 3500,
+        "image": "Hoodies/DM_B_F.webp",
+        "type": "Hoodies",
+        "variantColor": "B",
+        "variantSide": "front",
+        "variantDefault": true,
+        "category": "hoodies"
+    },
+    {
+        "id": 144,
+        "name": "DM",
+        "title": "DM",
+        "price": 3500,
+        "image": "Hoodies/DM_B_B.webp",
+        "type": "Hoodies",
+        "variantColor": "B",
+        "variantSide": "back",
+        "variantDefault": true,
+        "category": "hoodies"
+    },
+    {
+        "id": 145,
+        "name": "DM",
+        "title": "DM",
+        "price": 3500,
+        "image": "Hoodies/DM_G_F.webp",
+        "type": "Hoodies",
+        "variantColor": "G",
+        "variantSide": "front",
+        "category": "hoodies"
+    },
+    {
+        "id": 146,
+        "name": "DM",
+        "title": "DM",
+        "price": 3500,
+        "image": "Hoodies/DM_G_B.webp",
+        "type": "Hoodies",
+        "variantColor": "G",
+        "variantSide": "back",
+        "category": "hoodies"
     }
 ]
