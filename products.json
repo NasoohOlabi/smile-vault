@@ -1377,7 +1377,6 @@
         "type": "Hoodies",
         "variantColor": "B",
         "variantSide": "front",
-        "variantPrint": "Front",
         "category": "hoodies"
     },
     {
@@ -1389,7 +1388,6 @@
         "type": "Hoodies",
         "variantColor": "B",
         "variantSide": "back",
-        "variantPrint": "Back",
         "category": "hoodies"
     },
     {
