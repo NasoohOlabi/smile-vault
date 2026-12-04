@@ -1,2 +1,33 @@
-price: 350
-items: []
+price: 3500
+items:
+  - title: SilkRoad
+    variants:
+      - color: B
+        print: Front
+        front: Hoodies/SilkRoad_B_F.jpg
+      - color: B
+        print: Back
+        back: Hoodies/SilkRoad_B_B.jpg
+  - title: QlbDimshq
+    variants:
+      - color: W
+        front: Hoodies/QlbDimshq_W_F.jpg
+  - title: P@R
+    variants:
+      - color: W
+        front: Hoodies/P@R_W_F.jpg
+  - title: Kiddo
+    variants:
+      - color: W
+        front: Hoodies/Kiddo_W_F.jpg
+  - title: Damascape
+    variants:
+      - color: W
+        front: Hoodies/Damascape_W_F.jpg
+  - title: CoJ
+    variants:
+      - color: W
+        default: true
+        front: Hoodies/CoJ_W_F.jpg
+      - color: B
+        front: Hoodies/CoJ_B_F.jpg

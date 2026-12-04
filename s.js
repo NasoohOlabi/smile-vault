@@ -317,6 +317,7 @@ function pushProducts(products, { type, section, itemsDoc }) {
 
 function build() {
 	const products = [];
+	const hoodies = [];
 	const types = [];
 	const shopMeta = loadMeta(SHOP_DIR);
 	const typeSlugs = orderedChildDirs(SHOP_DIR, shopMeta);
@@ -329,7 +330,7 @@ function build() {
 		const sectionSlugs = orderedChildDirs(typeDir, typeMeta);
 
 		if (fs.existsSync(leafItemsPath)) {
-			pushProducts(products, {
+			pushProducts(typeSlug === "hoodies" ? hoodies : products, {
 				type,
 				section: null,
 				itemsDoc: readYaml(leafItemsPath),
@@ -368,6 +369,12 @@ function build() {
 		}
 
 		types.push({ id: type, slug: typeSlug, label: type, sections });
+	}
+
+	// Append hoodie SKUs so existing numeric product IDs stay valid in saved carts.
+	for (const hoodie of hoodies) {
+		hoodie.id = products.length + 1;
+		products.push(hoodie);
 	}
 
 	return {
