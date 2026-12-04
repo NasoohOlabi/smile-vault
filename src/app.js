@@ -322,10 +322,17 @@ function groupTshirts(raw) {
 			} else {
 				putSide(slot.images, side, item.image);
 			}
-			if (item._color && slot.id !== String(item.id) && !slot._lockedId) {
+			if (isHoodie && !printLabel) {
+				if (side === "back") slot.backId ??= String(item.id);
+				else if (!slot._lockedId) {
+					slot.id = String(item.id);
+					slot.price = item.price;
+					slot._lockedId = true;
+				}
+			} else if (item._color && !slot._lockedId) {
 				slot.id = String(item.id);
+				slot._lockedId = true;
 			}
-			if (item._color) slot._lockedId = true;
 		}
 
 		const colors = [...byColor.values()]
@@ -519,7 +526,7 @@ function resolveLine(id) {
 		if (p.colors?.length) {
 			for (const color of p.colors) {
 				const print = color.prints?.find((pr) => pr.id === skuId);
-				const hit = print || (!color.prints?.length && color.id === skuId ? color : null);
+				const hit = print || (!color.prints?.length && (color.id === skuId || color.backId === skuId) ? color : null);
 				if (!hit) continue;
 				const colorLabel = print ? `${color.label} · ${print.label}` : color.label;
 				return {
@@ -562,6 +569,7 @@ function findDisplayProduct(id) {
 	for (const p of products) {
 		for (const c of p.colors || []) {
 			if (c.id === id) return { product: p, colorId: c.id, printId: c.prints?.[0]?.id };
+			if (c.backId === id) return { product: p, colorId: c.id, side: "back" };
 			const print = c.prints?.find((pr) => pr.id === id);
 			if (print) return { product: p, colorId: c.id, printId: print.id };
 		}
@@ -647,22 +655,16 @@ function renderShirtControls(host, p, { onChange } = {}) {
 	}
 
 	if (hasMultiPrint) {
-		const isHoodie = p.type === "Hoodies";
-		const row = group("PRINT", isHoodie ? "Print placement" : "Print color");
+		const row = group("PRINT", "Print color");
 		color.prints.forEach((pr) => {
 			const btn = document.createElement("button");
 			btn.type = "button";
 			const on = pr.id === sku.id;
-			if (isHoodie) {
-				btn.className = on ? pillOn : pillOff;
-				btn.textContent = pr.label;
-			} else {
-				btn.className =
-					"h-8 w-8 rounded-full border-2 transition-transform duration-150 active:scale-90 " +
-					(on ? "scale-110 border-kiosk-cyan" : "border-transparent opacity-80");
-				btn.style.background = pr.swatch;
-				btn.style.boxShadow = `inset 0 0 0 1px ${pr.border}`;
-			}
+			btn.className =
+				"h-8 w-8 rounded-full border-2 transition-transform duration-150 active:scale-90 " +
+				(on ? "scale-110 border-kiosk-cyan" : "border-transparent opacity-80");
+			btn.style.background = pr.swatch;
+			btn.style.boxShadow = `inset 0 0 0 1px ${pr.border}`;
 			btn.setAttribute("aria-label", pr.label);
 			btn.setAttribute("aria-checked", String(on));
 			btn.setAttribute("role", "radio");
@@ -734,11 +736,15 @@ async function fetchProducts() {
 
 	const validIds = new Set();
 	const shirtSkus = new Set();
+	const hoodieBackIds = new Map();
 	for (const p of products) {
 		if (p.colors?.length) {
 			p.colors.forEach((c) => {
 				if (c.prints?.length) c.prints.forEach((pr) => validIds.add(pr.id));
-				else validIds.add(c.id);
+				else {
+					validIds.add(c.id);
+					if (c.backId && c.backId !== c.id) hoodieBackIds.set(c.backId, c.id);
+				}
 			});
 		} else validIds.add(p.id);
 		if (isShirt(p)) {
@@ -755,6 +761,13 @@ async function fetchProducts() {
 	let pruned = false;
 	for (const id of Object.keys(cart)) {
 		const { skuId, size } = parseLineId(id);
+		const hoodieId = hoodieBackIds.get(skuId);
+		if (hoodieId) {
+			cart[hoodieId] = (cart[hoodieId] || 0) + cart[id];
+			delete cart[id];
+			pruned = true;
+			continue;
+		}
 		if (!validIds.has(skuId)) { delete cart[id]; pruned = true; continue; }
 		if (!size && shirtSkus.has(skuId)) {
 			const next = `${skuId}::M`;
@@ -885,9 +898,10 @@ function openProductById(id, { pushHash = false } = {}) {
 		syncHash();
 		return false;
 	}
-	const { product, colorId, printId } = found;
+	const { product, colorId, printId, side } = found;
 	if (colorId && product.colors?.length) setShirtColor(product, colorId);
 	if (printId) setShirtPrint(product, printId);
+	if (side) setShirtSide(product, side);
 	applyShopSelection(productType(product), productSection(product), { render: true });
 	const index = visible.findIndex((p) => p.id === product.id);
 	if (index < 0) {

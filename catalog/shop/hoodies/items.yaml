@@ -3,10 +3,7 @@ items:
   - title: SilkRoad
     variants:
       - color: B
-        print: Front
         front: Hoodies/SilkRoad_B_F.jpg
-      - color: B
-        print: Back
         back: Hoodies/SilkRoad_B_B.jpg
   - title: QlbDimshq
     variants:
