@@ -28,3 +28,12 @@ items:
         front: Hoodies/CoJ_W_F.jpg
       - color: B
         front: Hoodies/CoJ_B_F.jpg
+  - title: CvsH
+    variants:
+      - color: B
+        default: true
+        front: Hoodies/CvsH_B_F.webp
+      - color: G
+        front: Hoodies/CvsH_G_F.webp
+      - color: W
+        front: Hoodies/CvsH_W_F.webp

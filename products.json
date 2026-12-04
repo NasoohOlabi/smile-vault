@@ -1456,5 +1456,39 @@
         "variantColor": "B",
         "variantSide": "front",
         "category": "hoodies"
+    },
+    {
+        "id": 140,
+        "name": "CvsH",
+        "title": "CvsH",
+        "price": 3500,
+        "image": "Hoodies/CvsH_B_F.webp",
+        "type": "Hoodies",
+        "variantColor": "B",
+        "variantSide": "front",
+        "variantDefault": true,
+        "category": "hoodies"
+    },
+    {
+        "id": 141,
+        "name": "CvsH",
+        "title": "CvsH",
+        "price": 3500,
+        "image": "Hoodies/CvsH_G_F.webp",
+        "type": "Hoodies",
+        "variantColor": "G",
+        "variantSide": "front",
+        "category": "hoodies"
+    },
+    {
+        "id": 142,
+        "name": "CvsH",
+        "title": "CvsH",
+        "price": 3500,
+        "image": "Hoodies/CvsH_W_F.webp",
+        "type": "Hoodies",
+        "variantColor": "W",
+        "variantSide": "front",
+        "category": "hoodies"
     }
 ]
