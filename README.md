@@ -42,7 +42,7 @@ bun run preview   # serve dist locally
 
 ## Deploy
 
-GitHub Actions verifies the static storefront on pull requests to `main`. Merging starts a Firebase Hosting release that waits for explicit user approval in the GitHub `production` environment. See the [Dama deployment skill](.agents/skills/dama-deploy/SKILL.md) for credentials and verification.
+GitHub Actions verifies the storefront on pull requests. A merge or manual run on `main` prepares a Firebase Hosting release. After you confirm the specific release by voice or text in chat, the agent can approve the GitHub production job using your authorized GitHub identity. Firebase credentials stay in CI. See the [Dama deployment skill](.agents/skills/dama-deploy/SKILL.md).
 
 ## License
 No license specified.
