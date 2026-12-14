@@ -2,6 +2,8 @@
 
 Guidance for AI coding agents working in this repo.
 
+For deployment or CI changes, follow the [Dama deployment skill](.agents/skills/dama-deploy/SKILL.md). Production releases require explicit user approval.
+
 ## What this is
 Smile Vault is the front-end for the Dama store — plain HTML/JS, styled with Tailwind via Vite.
 - Dev: `bun run dev` → http://localhost:5173 (HMR)

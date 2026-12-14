@@ -1,7 +1,7 @@
 # Dama obsrv
 
-Production: https://dama-store.wuaze.com/  
-Development: https://nasooholabi.github.io/smile-vault/
+- [Production storefront](https://dama-store.web.app/)
+- [Nightly storefront](https://dama-store-nightly.up.railway.app/)
 
 ## Overview
 Smile Vault is the web storefront for Dama. Local development uses **Vite** (HMR for JS + Tailwind). Production is a static `dist/` build.
@@ -41,8 +41,8 @@ bun run preview   # serve dist locally
 - **Look**: `src/input.css` (live via HMR in `bun run dev`)
 
 ## Deploy
-1. `bun run build`
-2. Deploy `dist/` (Firebase Hosting `public` is set to `dist`, or upload to Wuaze / GitHub Pages)
+
+GitHub Actions verifies the storefront on pull requests. A merge or manual run on `main` prepares a Firebase Hosting release. After you confirm the specific release by voice or text in chat, the agent can approve the GitHub production job using your authorized GitHub identity. Firebase credentials stay in CI. See the [Dama deployment skill](.agents/skills/dama-deploy/SKILL.md).
 
 ## License
 No license specified.
