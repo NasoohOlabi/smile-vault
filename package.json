@@ -8,8 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "catalog": "bun s.js",
-    "firebase:login": "bunx firebase-tools@latest login",
-    "deploy": "bun run build && bunx firebase-tools@latest deploy --only hosting"
+    "firebase:login": "bunx firebase-tools@latest login"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.11",

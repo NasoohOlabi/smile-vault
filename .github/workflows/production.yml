@@ -1,0 +1,78 @@
+name: Production Firebase Hosting
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - name: Check the storefront artifact
+        run: |
+          test -s dist/index.html
+          test -s dist/products.json
+          test -s dist/catalog-nav.json
+          test ! -e dist/orders.html
+          test ! -e dist/admin.html
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: firebase-storefront
+          path: dist/
+          if-no-files-found: error
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency: dama-production
+    environment:
+      name: production
+      url: https://dama-store.web.app
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: firebase-storefront
+          path: dist/
+      - run: npm install --global firebase-tools@15.38.1
+      - name: Publish the approved storefront
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          test -n "$FIREBASE_SERVICE_ACCOUNT" || {
+            echo 'Set FIREBASE_SERVICE_ACCOUNT in the production environment.' >&2
+            exit 1
+          }
+          umask 077
+          key_file=$(mktemp "$RUNNER_TEMP/firebase.XXXXXX.json")
+          trap 'rm -f "$key_file"' EXIT
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$key_file"
+          export GOOGLE_APPLICATION_CREDENTIALS="$key_file"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          firebase deploy --only hosting --project dama-store --non-interactive
+      - name: Verify the live storefront
+        run: |
+          curl -fsS --retry 4 --max-time 20 https://dama-store.web.app/ -o "$RUNNER_TEMP/storefront.html"
+          cmp dist/index.html "$RUNNER_TEMP/storefront.html"
