@@ -29,7 +29,7 @@ export const productInput = z.object({
   section: text(80).optional(),
   price,
   image: imagePath,
-  variantColor: z.enum(["B", "W", "BL", ""]).optional(),
+  variantColor: z.enum(["B", "G", "W", "BL", ""]).optional(),
   variantSide: z.enum(["front", "back", ""]).optional(),
   variantPrint: text(50).optional(),
   variantDefault: z.boolean().optional(),
@@ -114,10 +114,10 @@ export function staticFile(path) {
 async function validateImage(client, path) {
   if (path.startsWith("/media/")) {
     const key = validate(assetId, path.slice("/media/".length));
-    const [asset] = await client`SELECT id FROM assets WHERE id = ${key} FOR KEY SHARE`;
-    if (asset) return;
+    const [asset] = await client`SELECT name FROM assets WHERE id = ${key} FOR KEY SHARE`;
+    if (asset) return asset.name;
   } else if (/\.(jpeg|jpg|png|webp|gif)$/i.test(path) && await staticFile(path)?.exists()) {
-    return;
+    return path.split("/").at(-1);
   }
   throw new StoreError(400, "Choose an image from the asset library or keep the current image.");
 }
@@ -131,7 +131,12 @@ export async function saveProduct(input) {
       throw new StoreError(400, "Choose an existing collection and section.");
     }
     if (!type.sections.length) delete details.section;
-    await validateImage(tx, details.image);
+    const filename = await validateImage(tx, details.image);
+    if (details.type === "Hoodies" && details.variantColor == null) {
+      // Older catalog clients can omit the color when using the standard hoodie filenames.
+      const variant = filename.match(/^(.+)_(B|G|W|BL)_[FB]\.[^.]+$/);
+      if (variant?.[1] === details.name) details.variantColor = variant[2];
+    }
     details.title = details.name;
     details.category = details.section || type.slug;
     const data = JSON.stringify(details);

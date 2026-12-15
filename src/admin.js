@@ -228,7 +228,7 @@ function productEditor(row, navigation, library) {
         <div class="fields">
           <p class="help">Variants with the same product name appear together in the shop.</p>
           <div class="field-pair">
-            <label>Shirt color<select name="variantColor">${options([["", "Default"], ["B", "Black"], ["W", "White"], ["BL", "Blue"]], row?.variantColor || "")}</select></label>
+            <label>Garment color<select name="variantColor">${options([["", "Default"], ["B", "Black"], ["G", "Grey"], ["W", "White / Off-white"], ["BL", "Blue"]], row?.variantColor || "")}</select></label>
             <label>Photo side<select name="variantSide">${options([["", "Auto"], ["front", "Front"], ["back", "Back"]], row?.variantSide || "")}</select></label>
           </div>
           <label>Print color or name<input name="variantPrint" maxlength="50" value="${escape(row?.variantPrint)}"></label>

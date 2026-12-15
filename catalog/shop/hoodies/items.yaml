@@ -28,3 +28,33 @@ items:
         front: Hoodies/CoJ_W_F.jpg
       - color: B
         front: Hoodies/CoJ_B_F.jpg
+  - title: CvsH
+    variants:
+      - color: B
+        default: true
+        front: Hoodies/CvsH_B_F.webp
+      - color: G
+        front: Hoodies/CvsH_G_F.webp
+      - color: W
+        front: Hoodies/CvsH_W_F.webp
+  - title: DM
+    variants:
+      - color: B
+        default: true
+        front: Hoodies/DM_B_F.webp
+        back: Hoodies/DM_B_B.webp
+      - color: G
+        front: Hoodies/DM_G_F.webp
+        back: Hoodies/DM_G_B.webp
+  - title: Map
+    variants:
+      - color: B
+        default: true
+        front: Hoodies/Map_B_F.webp
+        back: Hoodies/Map_B_B.webp
+      - color: G
+        front: Hoodies/Map_G_F.webp
+        back: Hoodies/Map_G_B.webp
+      - color: W
+        front: Hoodies/Map_W_F.webp
+        back: Hoodies/Map_W_B.webp

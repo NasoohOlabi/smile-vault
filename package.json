@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "preview": "vite preview",
+    "firebase:login": "bunx firebase-tools@latest login",
     "start": "bun server/index.js",
     "check:nightly": "bun test test/nightly.test.js",
     "catalog": "bun s.js",
